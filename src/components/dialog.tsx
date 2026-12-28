@@ -1,8 +1,20 @@
-import type { ComponentProps, ReactNode } from "react";
+import { createContext, useContext, type ComponentProps, type ReactNode } from "react";
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { useLayerContainer } from "./layer";
 
-export const DialogRoot = DialogPrimitive.Root;
+// A portal covers the viewport; only modal dialogs should block outside clicks.
+const DialogModalContext = createContext(true);
+
+export function DialogRoot<Payload = unknown>({
+  modal = true,
+  ...props
+}: DialogPrimitive.Root.Props<Payload>) {
+  return (
+    <DialogModalContext.Provider value={modal !== false}>
+      <DialogPrimitive.Root<Payload> modal={modal} {...props} />
+    </DialogModalContext.Provider>
+  );
+}
 
 type TriggerProps = Omit<ComponentProps<typeof DialogPrimitive.Trigger>, "className"> & {
   className?: string;
@@ -29,10 +41,14 @@ export function DialogPopup({
   ...props
 }: PopupProps) {
   const container = useLayerContainer("dialog");
+  const modal = useContext(DialogModalContext);
   return (
     <DialogPrimitive.Portal container={container}>
-      <DialogPrimitive.Backdrop className="greyui-dialog-backdrop" />
-      <DialogPrimitive.Viewport className="greyui-dialog-viewport">
+      {modal ? <DialogPrimitive.Backdrop className="greyui-dialog-backdrop" /> : null}
+      <DialogPrimitive.Viewport
+        className="greyui-dialog-viewport"
+        data-modal={modal ? "true" : "false"}
+      >
         <DialogPrimitive.Popup
           data-greyui-component="dialog"
           className={`greyui-dialog ${className}`.trim()}

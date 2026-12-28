@@ -215,18 +215,26 @@ export function DesktopDemos() {
 
 function ToastButton() {
   const toastManager = Toast.useToastManager();
+  const [undoCount, setUndoCount] = useState(0);
 
   return (
-    <Button
-      onClick={() =>
-        toastManager.add({
-          title: "ROM saved",
-          description: "89-911-28P-4K-SW.bin was written successfully.",
-        })
-      }
-    >
-      Show notification
-    </Button>
+    <div className="docs-row">
+      <Button
+        onClick={() =>
+          toastManager.add({
+            title: "ROM saved",
+            description: "89-911-28P-4K-SW.bin was written successfully.",
+            actionProps: {
+              children: "Undo",
+              onClick: () => setUndoCount((count) => count + 1),
+            },
+          })
+        }
+      >
+        Show notification
+      </Button>
+      {undoCount > 0 ? <small>Reverted {undoCount}×</small> : null}
+    </div>
   );
 }
 
@@ -380,7 +388,7 @@ function VirtualAnchorDemo() {
 export function IntegrationDemos() {
   const [date, setDate] = useState("2026-09-05");
   const [showToolbar, setShowToolbar] = useState(true);
-  const [viewMode, setViewMode] = useState("icons");
+  const [viewMode, setViewMode] = useState<"icons" | "list">("icons");
   const routeSegments = useMemo(
     () => [
       { label: "Paved", value: 22, color: "var(--greyui-selection)" },
@@ -409,17 +417,17 @@ export function IntegrationDemos() {
             <Menu.Trigger>View</Menu.Trigger>
             <Menu.Popup>
               <Menu.CheckboxItem checked={showToolbar} onCheckedChange={setShowToolbar}>
-                <Menu.CheckboxItemIndicator keepMounted />
+                <Menu.CheckboxItemIndicator />
                 Toolbar
               </Menu.CheckboxItem>
               <Menu.Separator />
               <Menu.RadioGroup value={viewMode} onValueChange={setViewMode}>
                 <Menu.RadioItem value="icons">
-                  <Menu.RadioItemIndicator keepMounted />
+                  <Menu.RadioItemIndicator />
                   Icons
                 </Menu.RadioItem>
                 <Menu.RadioItem value="list">
-                  <Menu.RadioItemIndicator keepMounted />
+                  <Menu.RadioItemIndicator />
                   List
                 </Menu.RadioItem>
               </Menu.RadioGroup>

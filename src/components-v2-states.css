@@ -58,3 +58,129 @@
   padding: 0.12rem 0.55rem;
   box-shadow: var(--greyui-bevel-outset);
 }
+
+/* Non-modal dialogs render inside a full-viewport portal; let clicks pass through to the page. */
+.greyui-dialog-viewport[data-modal="false"] {
+  pointer-events: none;
+}
+
+.greyui-dialog-viewport[data-modal="false"] > .greyui-dialog {
+  pointer-events: auto;
+}
+
+@media (pointer: coarse) {
+  /* Prevent iOS Safari automatic focus zoom without disabling pinch-to-zoom. */
+  .greyui-input,
+  .greyui-textarea,
+  .greyui-input-group-input,
+  .greyui-number-field-input,
+  .greyui-combobox-input,
+  .greyui-pagination-input,
+  .greyui-pagination-select {
+    font-size: max(1rem, 16px);
+  }
+
+  .greyui-menu-item,
+  .greyui-select-item,
+  .greyui-combobox-item {
+    min-height: 36px;
+  }
+
+  .greyui-toast-close {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+@media (forced-colors: active) {
+  /* Box shadows are stripped in forced colors; restore explicit system focus and state outlines. */
+  .greyui-button:focus-visible,
+  .greyui-segmented-control > .greyui-button:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  :where(
+    .greyui-input,
+    .greyui-checkbox,
+    .greyui-radio,
+    .greyui-switch,
+    .greyui-select-trigger,
+    .greyui-select-item,
+    .greyui-tab,
+    .greyui-tab-panel,
+    .greyui-menu-trigger,
+    .greyui-window-widget,
+    .greyui-input-group-button,
+    .greyui-number-field-step,
+    .greyui-slider-thumb,
+    .greyui-date-picker-day,
+    .greyui-combobox-trigger,
+    .greyui-combobox-clear,
+    .greyui-collapsible-trigger,
+    .greyui-toast-close,
+    .greyui-pagination-input,
+    .greyui-pagination-select,
+    .greyui-accordion-trigger
+  ):focus-visible {
+    outline-color: Highlight;
+  }
+
+  .greyui-button[aria-pressed="true"],
+  .greyui-segmented-control > .greyui-button[aria-pressed="true"],
+  .greyui-toggle-group-item[data-pressed],
+  .greyui-toggle-group-item[aria-pressed="true"],
+  .greyui-tab[aria-selected="true"],
+  .greyui-tab[data-active],
+  .greyui-date-picker-day[aria-selected="true"],
+  .greyui-menu-item[data-highlighted],
+  .greyui-select-item[data-highlighted],
+  .greyui-select-item[data-selected],
+  .greyui-combobox-item[data-highlighted],
+  .greyui-combobox-item[data-selected] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .greyui-radio-indicator,
+  .greyui-switch-thumb,
+  .greyui-separator,
+  .greyui-toolbar-separator,
+  .greyui-menu-separator,
+  .greyui-menu-item-indicator[data-checked],
+  .greyui-status-light {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+
+  .greyui-switch[data-checked],
+  .greyui-slider-indicator,
+  .greyui-slider-thumb,
+  .greyui-progress-indicator,
+  .greyui-meter-indicator,
+  .greyui-segmented-meter-segment {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
+  .greyui-switch[data-checked] .greyui-switch-thumb {
+    background: HighlightText;
+    border-color: Highlight;
+  }
+
+  .greyui-slider-thumb {
+    border-color: ButtonText;
+  }
+
+  .greyui-segmented-meter-segment + .greyui-segmented-meter-segment {
+    border-left: 1px solid Canvas;
+  }
+
+  .greyui-loader {
+    border-color: CanvasText;
+    border-top-color: Highlight;
+  }
+}

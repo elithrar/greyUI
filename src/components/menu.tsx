@@ -40,23 +40,28 @@ export type MenuCheckboxItemIndicatorProps = WithStringClassName<
 >;
 export function MenuCheckboxItemIndicator({
   className = "",
+  keepMounted = true,
   ...props
 }: MenuCheckboxItemIndicatorProps) {
   return (
     <MenuPrimitive.CheckboxItemIndicator
       aria-hidden="true"
+      keepMounted={keepMounted}
       className={`greyui-menu-item-indicator greyui-menu-checkbox-indicator ${className}`.trim()}
       {...props}
     />
   );
 }
 
-export type MenuRadioGroupProps = WithStringClassName<
-  ComponentProps<typeof MenuPrimitive.RadioGroup>
+export type MenuRadioGroupProps<Value = string> = WithStringClassName<
+  MenuPrimitive.RadioGroup.Props<Value>
 >;
-export function MenuRadioGroup({ className = "", ...props }: MenuRadioGroupProps) {
+export function MenuRadioGroup<Value = string>({
+  className = "",
+  ...props
+}: MenuRadioGroupProps<Value>) {
   return (
-    <MenuPrimitive.RadioGroup
+    <MenuPrimitive.RadioGroup<Value>
       className={`greyui-menu-radio-group ${className}`.trim()}
       {...props}
     />
@@ -78,10 +83,15 @@ export function MenuRadioItem({ className = "", ...props }: MenuRadioItemProps) 
 export type MenuRadioItemIndicatorProps = WithStringClassName<
   ComponentProps<typeof MenuPrimitive.RadioItemIndicator>
 >;
-export function MenuRadioItemIndicator({ className = "", ...props }: MenuRadioItemIndicatorProps) {
+export function MenuRadioItemIndicator({
+  className = "",
+  keepMounted = true,
+  ...props
+}: MenuRadioItemIndicatorProps) {
   return (
     <MenuPrimitive.RadioItemIndicator
       aria-hidden="true"
+      keepMounted={keepMounted}
       className={`greyui-menu-item-indicator greyui-menu-radio-indicator ${className}`.trim()}
       {...props}
     />

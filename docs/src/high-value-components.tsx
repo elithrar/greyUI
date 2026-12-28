@@ -4,6 +4,7 @@ import {
   Checkbox,
   CheckboxGroup,
   Fieldset,
+  RadioGroup,
   Switch,
   ToggleGroup,
 } from "../../src";
@@ -131,6 +132,14 @@ export function HighValueComponentDemos() {
               <Checkbox value="policy" label="Enforce policy" />
               <Switch label="Managed autosave" disabled={false} />
             </CheckboxGroup>
+            <RadioGroup
+              aria-label="Managed sync mode"
+              defaultValue="auto"
+              options={[
+                { value: "auto", label: "Automatic sync" },
+                { value: "manual", label: "Manual sync" },
+              ]}
+            />
           </Fieldset.Root>
           <Fieldset.Root variant="plain" aria-label="Export options">
             <CheckboxGroup aria-label="Export options" defaultValue={["metadata"]}>
