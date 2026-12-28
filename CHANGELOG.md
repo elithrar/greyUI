@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.7.0 — 2026-12-28
+
+- Rebase on `@base-ui/react` 1.10.0, preserving generic `<Value>` typing on `Menu.RadioGroup`, and
+  refresh development and test dependencies.
+- Propagate disabled `Fieldset` state to composite controls (`RadioGroup`, `CheckboxGroup`, `Select`,
+  `Combobox`, `Autocomplete`, `Slider`, `NumberField`, `DatePicker`, and `ToggleGroup`).
+- Improve overlay and notification behavior: non-modal `Dialog` click pass-through, `Toast` exit
+  slot preservation, inline actions, expanded-stack close button accessibility, scrollable viewport,
+  `Tooltip` open-only `aria-describedby` / `role="tooltip"`, and default mounted `Menu` choice
+  indicators.
+- Use local calendar dates, RTL arrow navigation, `form` forwarding, and live controlled/bound sync
+  in `DatePicker`.
+- Add `@media (forced-colors: active)` focus/indicator contrast rules, `@media (pointer: coarse)`
+  iOS focus-zoom safeguards and touch sizing, narrow `Select`/`Combobox` shrinking, and reduced
+  motion for collapsible arrows.
+
 ## 0.6.0 — 2026-09-01
 
 - Add container-aware Window chrome with `chrome="auto | floating | stacked"` and explicit
