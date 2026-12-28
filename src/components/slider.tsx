@@ -1,16 +1,20 @@
 import type { ComponentProps } from "react";
 import { Slider as SliderPrimitive } from "@base-ui/react/slider";
+import { useFieldsetDisabled } from "../fieldset-context";
 
 type WithClassName<T> = Omit<T, "className"> & { className?: string };
 
 export function SliderRoot<Value extends number | readonly number[]>({
   className = "",
+  disabled = false,
   ...props
 }: WithClassName<ComponentProps<typeof SliderPrimitive.Root<Value>>>) {
+  const fieldsetDisabled = useFieldsetDisabled();
   return (
     <SliderPrimitive.Root<Value>
       data-greyui-component="slider"
       className={`greyui-slider ${className}`.trim()}
+      disabled={fieldsetDisabled || disabled}
       {...props}
     />
   );

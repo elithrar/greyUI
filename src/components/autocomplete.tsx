@@ -1,12 +1,13 @@
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { Autocomplete as AutocompletePrimitive } from "@base-ui/react/autocomplete";
+import { useFieldsetDisabled } from "../fieldset-context";
 import { useLayerContainer } from "./layer";
 
 type AutocompleteRootImplementation = <ItemValue>(
   props: AutocompletePrimitive.Root.Props<ItemValue>,
 ) => ReactElement;
 
-// SAFETY: Base UI 1.7 implements Root with Root.Props<ItemValue>; its public
+// SAFETY: Base UI 1.10 implements Root with Root.Props<ItemValue>; its public
 // overloads narrow `items` only to improve flat/grouped inference at call sites.
 const AutocompleteRootPrimitive = AutocompletePrimitive.Root as AutocompleteRootImplementation;
 
@@ -24,10 +25,18 @@ export function AutocompleteRoot<ItemValue>(
   props: AutocompletePrimitive.Root.Props<ItemValue>,
 ): ReactElement;
 export function AutocompleteRoot<ItemValue>({
+  disabled = false,
   openOnInputClick = true,
   ...props
 }: AutocompletePrimitive.Root.Props<ItemValue>) {
-  return <AutocompleteRootPrimitive<ItemValue> openOnInputClick={openOnInputClick} {...props} />;
+  const fieldsetDisabled = useFieldsetDisabled();
+  return (
+    <AutocompleteRootPrimitive<ItemValue>
+      disabled={fieldsetDisabled || disabled}
+      openOnInputClick={openOnInputClick}
+      {...props}
+    />
+  );
 }
 
 type WithClassName<T> = Omit<T, "className"> & { className?: string };

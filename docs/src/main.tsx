@@ -420,8 +420,8 @@ function App() {
             >
               <Demo title="Checkbox, radio and switch">
                 <small>
-                  Radio options and onValueChange use strings. Switch inherits disabled Fieldset
-                  state.
+                  Radio options and onValueChange use strings. Composite controls inherit disabled
+                  Fieldset state.
                 </small>
                 <div className="docs-selection-grid">
                   <div className="docs-stack">
@@ -642,7 +642,10 @@ function App() {
                 </Demo>
 
                 <Demo title="Dialogs">
-                  <small>Popup titles accept React content and provide the accessible name.</small>
+                  <small>
+                    Popup titles accept React content and provide the accessible name. Non-modal
+                    dialogs leave the page interactive.
+                  </small>
                   <div className="docs-row">
                     <Dialog.Root>
                       <Dialog.Trigger>Open dialog…</Dialog.Trigger>
@@ -655,6 +658,18 @@ function App() {
                           <Dialog.Close className="greyui-button" data-variant="primary">
                             Enable edits
                           </Dialog.Close>
+                        </div>
+                      </Dialog.Popup>
+                    </Dialog.Root>
+
+                    <Dialog.Root modal={false} disablePointerDismissal>
+                      <Dialog.Trigger>Inspector…</Dialog.Trigger>
+                      <Dialog.Popup
+                        title="ROM inspector"
+                        description="Non-modal dialogs keep surrounding controls clickable."
+                      >
+                        <div className="docs-dialog-actions">
+                          <Dialog.Close className="greyui-button">Close</Dialog.Close>
                         </div>
                       </Dialog.Popup>
                     </Dialog.Root>

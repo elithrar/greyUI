@@ -18,7 +18,8 @@ const packageJson = JSON.parse(readFileSync(resolve(rootDir, "package.json"), "u
 const failures = [];
 
 const LIGHT_COMPONENT_GZIP_BUDGET = 2 * 1024;
-const COMPOSITE_COMPONENT_GZIP_BUDGET = 8 * 1024;
+// Base UI 1.10 moved menubar trigger behavior into @base-ui/react/menubar, which Window.MenuBar wraps.
+const COMPOSITE_COMPONENT_GZIP_BUDGET = 10 * 1024;
 const lightComponents = new Set([
   "badge",
   "button",

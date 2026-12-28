@@ -1,8 +1,20 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox";
+import { useFieldsetDisabled } from "../fieldset-context";
 import { useLayerContainer } from "./layer";
 
-export const ComboboxRoot = ComboboxPrimitive.Root;
+export function ComboboxRoot<Value, Multiple extends boolean | undefined = false, Item = Value>({
+  disabled = false,
+  ...props
+}: ComboboxPrimitive.Root.Props<Value, Multiple, Item>) {
+  const fieldsetDisabled = useFieldsetDisabled();
+  return (
+    <ComboboxPrimitive.Root<Value, Multiple, Item>
+      disabled={fieldsetDisabled || disabled}
+      {...props}
+    />
+  );
+}
 
 type WithClassName<T> = Omit<T, "className"> & { className?: string };
 type PopupWidth = "anchor" | "content";

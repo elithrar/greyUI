@@ -1,5 +1,6 @@
 import { Select as SubpathSelect } from "greyui/components/select";
 import { Autocomplete as SubpathAutocomplete } from "greyui/components/autocomplete";
+import { Menu as SubpathMenu } from "greyui/components/menu";
 import type { SelectProps } from "greyui";
 import { createRef } from "react";
 import { expectTypeOf } from "vitest";
@@ -8,14 +9,20 @@ import {
   ToggleGroup,
   AlertDialog,
   Autocomplete,
+  Combobox,
+  DatePicker,
   Dialog,
+  Menu,
   Popover,
   RadioGroup,
   Select,
   Slider,
+  Tooltip,
 } from "greyui";
 
 const toggleValues: ("grid" | "snap")[] = ["grid"];
+const menuViewModes: readonly ("icons" | "list")[] = ["icons", "list"];
+const menuViewMode = menuViewModes[0] ?? "icons";
 const multipleProps: SelectProps = {
   label: "Themes",
   multiple: true,
@@ -23,6 +30,7 @@ const multipleProps: SelectProps = {
   options: [],
 };
 const options = [{ value: "beos", label: "BeOS" }];
+const defaultOption = options[0];
 
 // Consumer contracts: compiled by typecheck, never mounted by the test runner.
 export const componentApiExamples = (
@@ -36,6 +44,33 @@ export const componentApiExamples = (
       }}
     />
     <SubpathAutocomplete.Root items={[{ id: "beos" }]} itemToStringValue={(item) => item.id} />
+    <SubpathMenu.RadioGroup
+      value={menuViewMode}
+      onValueChange={(value) => {
+        expectTypeOf(value).toEqualTypeOf<"icons" | "list">();
+      }}
+    />
+    <Menu.RadioGroup
+      value={menuViewMode}
+      onValueChange={(value) => {
+        expectTypeOf(value).toEqualTypeOf<"icons" | "list">();
+      }}
+    />
+    <Combobox.Root
+      items={options}
+      defaultValue={defaultOption}
+      onValueChange={(value) => {
+        expectTypeOf(value).toEqualTypeOf<{ value: string; label: string } | null>();
+      }}
+    />
+    <Combobox.Root
+      items={options}
+      multiple
+      defaultValue={options}
+      onValueChange={(value) => {
+        expectTypeOf(value).toEqualTypeOf<{ value: string; label: string }[]>();
+      }}
+    />
     <Accordion.Root
       defaultValue={["general"]}
       onValueChange={(value) => {
@@ -96,9 +131,16 @@ export const componentApiExamples = (
     />
     {/* @ts-expect-error RadioGroup renders string-valued options. */}
     <RadioGroup options={options} value={123} />
-    <Dialog.Popup title={<span>Dialog title</span>} />
+    <Dialog.Root modal={false}>
+      <Dialog.Popup title={<span>Dialog title</span>} />
+    </Dialog.Root>
     <AlertDialog.Popup title={<span>Alert title</span>} />
     <Popover.Popup title={<span>Popover title</span>} />
+    <Tooltip.Root>
+      <Tooltip.Trigger aria-describedby="external-hint">Hover</Tooltip.Trigger>
+      <Tooltip.Popup positionerProps={{ side: "bottom" }}>Hint</Tooltip.Popup>
+    </Tooltip.Root>
+    <DatePicker label="Release date" name="releaseDate" form="release-form" />
     <Autocomplete.Root
       items={[{ label: "Systems", items: [{ id: "beos", name: "BeOS" }] }]}
       itemToStringValue={(item) => item.name}

@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { NumberField as NumberFieldPrimitive } from "@base-ui/react/number-field";
+import { useFieldsetDisabled } from "../fieldset-context";
 
 type WithClassName<T> = Omit<T, "className"> & { className?: string };
 
@@ -11,12 +12,15 @@ function NumberFieldStepIcon({ direction }: { direction: "increment" | "decremen
 
 export function NumberFieldRoot({
   className = "",
+  disabled = false,
   ...props
 }: WithClassName<ComponentProps<typeof NumberFieldPrimitive.Root>>) {
+  const fieldsetDisabled = useFieldsetDisabled();
   return (
     <NumberFieldPrimitive.Root
       data-greyui-component="number-field"
       className={`greyui-number-field ${className}`.trim()}
+      disabled={fieldsetDisabled || disabled}
       {...props}
     />
   );

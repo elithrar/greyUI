@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
+import { useFieldsetDisabled } from "../fieldset-context";
 import { useLayerContainer } from "./layer";
 
 export interface SelectOption {
@@ -57,6 +58,7 @@ export function Select<Multiple extends boolean | undefined = false>({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   className = "",
+  disabled = false,
   label,
   options,
   placeholder = "Choose…",
@@ -66,6 +68,8 @@ export function Select<Multiple extends boolean | undefined = false>({
   ...rootProps
 }: SelectProps<Multiple>) {
   const container = useLayerContainer("menu");
+  const fieldsetDisabled = useFieldsetDisabled();
+  const resolvedDisabled = fieldsetDisabled || disabled;
   const triggerAccessibleNameProps =
     ariaLabel !== undefined
       ? { "aria-label": ariaLabel }
@@ -74,7 +78,11 @@ export function Select<Multiple extends boolean | undefined = false>({
         : {};
 
   return (
-    <SelectPrimitive.Root<string, Multiple> items={options} {...rootProps}>
+    <SelectPrimitive.Root<string, Multiple>
+      items={options}
+      disabled={resolvedDisabled}
+      {...rootProps}
+    >
       <div data-greyui-component="select" className={`greyui-select-field ${className}`.trim()}>
         {label !== undefined ? (
           <SelectPrimitive.Label className="greyui-field-label">{label}</SelectPrimitive.Label>

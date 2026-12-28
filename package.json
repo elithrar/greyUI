@@ -48,26 +48,26 @@
     "verify:docs": "npm run build:docs && wrangler deploy --dry-run --config docs/wrangler.jsonc"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0"
+    "@base-ui/react": "^1.10.0"
   },
   "devDependencies": {
-    "@oxlint/plugins": "^1.97.0",
-    "@playwright/test": "^1.66.0",
+    "@oxlint/plugins": "^1.100.0",
+    "@playwright/test": "^1.66.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^22.20.8",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.1",
-    "jsdom": "^31.2.0",
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "jsdom": "^31.3.0",
+    "oxfmt": "^0.85.0",
+    "oxlint": "^1.100.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.177.0"
   },
   "peerDependencies": {
     "react": "^19.0.0",

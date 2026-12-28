@@ -251,4 +251,32 @@ describe("default theme contrast", () => {
       /\.greyui-table tbody tr\[aria-selected="true"\] td\s*\{[\s\S]*?background:\s*var\(--greyui-selection\)/,
     );
   });
+
+  it("preserves accessibility across forced colors, reduced motion, coarse pointers, and narrow containers", () => {
+    const css = readFileSync(resolve(process.cwd(), "src/styles.css"), "utf8");
+    const componentCss = readFileSync(resolve(process.cwd(), "src/components-v2.css"), "utf8");
+    const statesCss = readFileSync(resolve(process.cwd(), "src/components-v2-states.css"), "utf8");
+
+    expect(css).toMatch(/\.greyui-select-field\s*\{[\s\S]*?min-width:\s*min\(150px, 100%\)/);
+    expect(componentCss).toMatch(
+      /\.greyui-combobox-input-group\s*\{[\s\S]*?min-width:\s*min\(150px, 100%\)/,
+    );
+    expect(componentCss).toMatch(
+      /\.greyui-toast-viewport\s*\{[\s\S]*?max-height:\s*calc\(100dvh - 24px\)[\s\S]*?pointer-events:\s*none/,
+    );
+    expect(componentCss).toMatch(/\.greyui-toast\s*\{[\s\S]*?pointer-events:\s*auto/);
+    expect(componentCss).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.greyui-collapsible-arrow/,
+    );
+    expect(statesCss).toMatch(
+      /\.greyui-dialog-viewport\[data-modal="false"\]\s*\{[\s\S]*?pointer-events:\s*none/,
+    );
+    expect(statesCss).toMatch(/@media \(pointer: coarse\)[\s\S]*?font-size:\s*max\(1rem, 16px\)/);
+    expect(statesCss).toMatch(
+      /@media \(forced-colors: active\)[\s\S]*?\.greyui-button:focus-visible[\s\S]*?outline:\s*2px solid Highlight/,
+    );
+    expect(statesCss).toMatch(
+      /@media \(forced-colors: active\)[\s\S]*?forced-color-adjust:\s*none/,
+    );
+  });
 });

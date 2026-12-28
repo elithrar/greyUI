@@ -7,6 +7,7 @@ import {
   type ComponentPropsWithoutRef,
   type KeyboardEvent,
 } from "react";
+import { useFieldsetDisabled } from "../fieldset-context";
 import { IconButton } from "./button";
 import { Popover } from "./popover";
 
@@ -20,6 +21,7 @@ export interface DatePickerProps extends Omit<ComponentPropsWithoutRef<"div">, "
   locale?: string;
   disabled?: boolean;
   name?: string;
+  form?: string;
   placeholder?: string;
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
 }
@@ -69,9 +71,11 @@ function clampDate(date: Date, min: Date | null, max: Date | null) {
   return date;
 }
 
-function utcToday() {
+// Use local wall-clock calendar coordinates in UTC arithmetic so DST never skews day steps
+// and Today matches the user's local calendar date.
+function localToday() {
   const now = new Date();
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
 }
 
 export function DatePicker({
@@ -85,22 +89,28 @@ export function DatePicker({
   locale,
   disabled = false,
   name,
+  form,
   placeholder = "Choose date",
   weekStartsOn = 0,
   ...props
 }: DatePickerProps) {
   const labelId = useId();
   const valueId = useId();
+  const fieldsetDisabled = useFieldsetDisabled();
+  const resolvedDisabled = fieldsetDisabled || disabled;
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
   const value = valueProp ?? uncontrolledValue;
   const selectedDate = parseIsoDate(value);
   const min = parseIsoDate(minValue);
   const max = parseIsoDate(maxValue);
-  const initialDate = clampDate(selectedDate ?? min ?? utcToday(), min, max);
+  const initialDate = clampDate(selectedDate ?? min ?? localToday(), min, max);
   const [open, setOpen] = useState(false);
   const [visibleMonth, setVisibleMonth] = useState(() => startOfMonth(initialDate));
   const [focusedDate, setFocusedDate] = useState(initialDate);
   const dayRefs = useRef(new Map<string, HTMLButtonElement>());
+  const previousControlledValueRef = useRef(valueProp);
+  const minTime = min?.getTime() ?? null;
+  const maxTime = max?.getTime() ?? null;
 
   const dateFormatter = useMemo(
     () => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }),
@@ -139,11 +149,35 @@ export function DatePicker({
   }, [visibleMonth, weekStartsOn]);
 
   useEffect(() => {
+    const controlledChanged = previousControlledValueRef.current !== valueProp;
+    previousControlledValueRef.current = valueProp;
+    if (!open) return;
+
+    const minBound = minTime === null ? null : new Date(minTime);
+    const maxBound = maxTime === null ? null : new Date(maxTime);
+    const parsedControlled = controlledChanged ? parseIsoDate(valueProp) : null;
+    if (parsedControlled) {
+      const nextDate = clampDate(parsedControlled, minBound, maxBound);
+      setFocusedDate(nextDate);
+      setVisibleMonth(startOfMonth(nextDate));
+      return;
+    }
+
+    setFocusedDate((current) => {
+      const clamped = clampDate(current, minBound, maxBound);
+      if (clamped.getTime() === current.getTime()) return current;
+      setVisibleMonth(startOfMonth(clamped));
+      return clamped;
+    });
+  }, [maxTime, minTime, open, valueProp]);
+
+  useEffect(() => {
     if (!open) return;
     dayRefs.current.get(formatIsoDate(focusedDate))?.focus();
   }, [focusedDate, open]);
 
   function handleOpenChange(nextOpen: boolean) {
+    if (resolvedDisabled && nextOpen) return;
     if (nextOpen) {
       const nextDate = clampDate(selectedDate ?? focusedDate, min, max);
       setFocusedDate(nextDate);
@@ -168,13 +202,15 @@ export function DatePicker({
   }
 
   function handleDayKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    const direction =
+      props.dir === "rtl" || getComputedStyle(event.currentTarget).direction === "rtl" ? -1 : 1;
     let nextDate: Date | null = null;
     switch (event.key) {
       case "ArrowLeft":
-        nextDate = addDays(focusedDate, -1);
+        nextDate = addDays(focusedDate, -direction);
         break;
       case "ArrowRight":
-        nextDate = addDays(focusedDate, 1);
+        nextDate = addDays(focusedDate, direction);
         break;
       case "ArrowUp":
         nextDate = addDays(focusedDate, -7);
@@ -209,20 +245,21 @@ export function DatePicker({
 
   const previousMonth = addMonths(visibleMonth, -1);
   const nextMonth = addMonths(visibleMonth, 1);
-  const today = formatIsoDate(utcToday());
+  const today = formatIsoDate(localToday());
 
   return (
     <div
       data-greyui-component="date-picker"
+      data-disabled={resolvedDisabled ? "" : undefined}
       className={`greyui-date-picker ${className}`.trim()}
       {...props}
     >
       <span id={labelId} className="greyui-date-picker-label">
         {label}
       </span>
-      <Popover.Root open={open} onOpenChange={handleOpenChange}>
+      <Popover.Root open={resolvedDisabled ? false : open} onOpenChange={handleOpenChange}>
         <Popover.Trigger
-          disabled={disabled}
+          disabled={resolvedDisabled}
           aria-labelledby={`${labelId} ${valueId}`}
           className="greyui-date-picker-trigger"
         >
@@ -313,7 +350,9 @@ export function DatePicker({
           </div>
         </Popover.Popup>
       </Popover.Root>
-      {name ? <input type="hidden" name={name} value={value} disabled={disabled} /> : null}
+      {name ? (
+        <input type="hidden" name={name} form={form} value={value} disabled={resolvedDisabled} />
+      ) : null}
     </div>
   );
 }

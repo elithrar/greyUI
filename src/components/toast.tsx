@@ -1,10 +1,26 @@
-import type { ComponentProps } from "react";
+import { createContext, useContext, type ComponentProps } from "react";
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import { useLayerContainer } from "./layer";
 
 type WithClassName<T> = Omit<T, "className"> & { className?: string };
 
-export const ToastProvider = ToastPrimitive.Provider;
+const DEFAULT_TOAST_LIMIT = 3;
+const ToastLimitContext = createContext(DEFAULT_TOAST_LIMIT);
+
+export function ToastProvider({
+  limit = DEFAULT_TOAST_LIMIT,
+  children,
+  ...props
+}: ComponentProps<typeof ToastPrimitive.Provider>) {
+  return (
+    <ToastLimitContext.Provider value={limit}>
+      <ToastPrimitive.Provider limit={limit} {...props}>
+        {children}
+      </ToastPrimitive.Provider>
+    </ToastLimitContext.Provider>
+  );
+}
+
 export const useToastManager = ToastPrimitive.useToastManager;
 export const createToastManager = ToastPrimitive.createToastManager;
 
@@ -58,19 +74,33 @@ export function ToastClose({
 
 export function ToastToaster() {
   const { toasts } = ToastPrimitive.useToastManager();
+  const limit = useContext(ToastLimitContext);
   const container = useLayerContainer("toast");
 
   return (
     <ToastPrimitive.Portal container={container}>
       <ToastPrimitive.Viewport className="greyui-toast-viewport">
-        {toasts.map((toast) => (
-          <ToastRoot key={toast.id} toast={toast}>
+        {/* Base UI frees a slot as soon as a toast starts closing; keep queued toasts limited until removal. */}
+        {toasts.map((toast, index) => (
+          <ToastRoot
+            key={toast.id}
+            toast={index >= limit && !toast.limited ? { ...toast, limited: true } : toast}
+          >
             <ToastContent>
               <div className="greyui-toast-text">
                 <ToastTitle />
                 <ToastDescription />
+                {toast.actionProps ? (
+                  <ToastPrimitive.Action
+                    className="greyui-button greyui-toast-action"
+                    data-size="sm"
+                  />
+                ) : null}
               </div>
-              <ToastClose aria-label="Dismiss">×</ToastClose>
+              {/* This stack stays expanded, so its close controls are always visible. */}
+              <ToastClose aria-label="Dismiss" aria-hidden={false}>
+                ×
+              </ToastClose>
             </ToastContent>
           </ToastRoot>
         ))}
